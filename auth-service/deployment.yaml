@@ -1,27 +1,50 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: 
+metadata:
   name: auth-service
-  labels: 
+  labels:
     app: auth-service
-spec: 
+spec:
   replicas: 1
-  selector: 
-    matchLabels: 
+  selector:
+    matchLabels:
       app: auth-service
   template:
     metadata:
       labels:
         app: auth-service
-    spec: 
-      containers: 
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
         - name: auth-container
           image: adittt/mernstack_auth_service:build-132
-          ports: 
-            - containerPort: 5501
-          volumeMounts: 
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5501
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
             - name: auth-jwks
-              mountPath: "/home/node/app/public/.well-known" 
+              mountPath: "/home/node/app/public/.well-known"
               readOnly: true
             - name: private-key
               mountPath: "/home/node/app/certs"
@@ -29,20 +52,47 @@ spec:
             - name: environment
               mountPath: "/home/node/app/.env.production"
               subPath: ".env.production"
+              readOnly: true
+            - name: logs
+              mountPath: "/home/node/app/logs"
+            - name: tmp
+              mountPath: "/tmp"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5501
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5501
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
       volumes:
         - name: auth-jwks
-          configMap: 
+          configMap:
             name: auth-jwks
         - name: private-key
-          secret: 
-            secretName: auth-private-key  
+          secret:
+            secretName: auth-private-key
+            defaultMode: 0440
         - name: environment
-          secret: 
+          secret:
             secretName: auth-env-secret
---- 
+            defaultMode: 0440
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
 apiVersion: v1
 kind: Service
-metadata: 
+metadata:
   name: "auth-service"
 spec:
   selector:
@@ -51,5 +101,3 @@ spec:
     - protocol: TCP
       port: 5501
       targetPort: 5501
-
-

@@ -14,20 +14,48 @@ spec:
       labels:
         app: notification-service
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: notification-container
           image: adittt/mernstack_notification_service:build-5
-          ports:
-            - containerPort: 5505
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           volumeMounts:
             - name: notification-secret
               mountPath: "/home/node/app/config"
               readOnly: true
+            - name: logs
+              mountPath: "/home/node/app/logs"
+            - name: tmp
+              mountPath: "/tmp"
       volumes:
         - name: notification-secret
           secret:
             secretName: notification-secret
-
+            defaultMode: 0440
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

@@ -1,36 +1,84 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: 
+metadata:
   name: catalog-service
-  labels: 
+  labels:
     app: catalog-service
-spec: 
+spec:
   replicas: 1
-  selector: 
-    matchLabels: 
+  selector:
+    matchLabels:
       app: catalog-service
   template:
     metadata:
       labels:
         app: catalog-service
-    spec: 
-      containers: 
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
         - name: catalog-container
           image: adittt/mernstack_catalog_service:build-6
-          ports: 
-            - containerPort: 5502
-          volumeMounts: 
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5502
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
             - name: catalog-secret
               mountPath: "/home/node/app/config"
               readOnly: true
+            - name: logs
+              mountPath: "/home/node/app/logs"
+            - name: tmp
+              mountPath: "/tmp"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5502
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5502
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
       volumes:
         - name: catalog-secret
-          secret: 
+          secret:
             secretName: catalog-secret
---- 
+            defaultMode: 0440
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
 apiVersion: v1
 kind: Service
-metadata: 
+metadata:
   name: "catalog-service"
 spec:
   selector:
@@ -39,5 +87,3 @@ spec:
     - protocol: TCP
       port: 5502
       targetPort: 5502
-
-

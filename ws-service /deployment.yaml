@@ -14,20 +14,65 @@ spec:
       labels:
         app: ws-service
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: ws-container
           image: adittt/mernstack_ws_service:build-4
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 5504
+            - name: http
+              containerPort: 5504
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           volumeMounts:
             - name: ws-secret
               mountPath: "/home/node/app/config"
               readOnly: true
+            - name: logs
+              mountPath: "/home/node/app/logs"
+            - name: tmp
+              mountPath: "/tmp"
+          readinessProbe:
+            tcpSocket:
+              port: 5504
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: 5504
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
       volumes:
         - name: ws-secret
           secret:
             secretName: ws-secret
-
+            defaultMode: 0440
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
