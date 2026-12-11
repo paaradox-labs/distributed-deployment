@@ -4,10 +4,14 @@ metadata:
   name: mernspace-client-ui-api-ingress
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/hsts: "true"
+    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
+    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-methods: "PUT, PATCH, GET, POST, OPTIONS, HEAD"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://*.adityavyas.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS, HEAD"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://pizza.adityavyas.com"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/rewrite-target: "/$2"
     nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
@@ -55,13 +59,8 @@ spec:
               name: ws-service
               port:
                 number: 5504
-        - path: /api/notification(/|$)(.*)
-          pathType: ImplementationSpecific
-          backend:
-            service:
-              name: notification-service
-              port:
-                number: 5505
+        # notification-service is a Kafka consumer with no HTTP listener, so it
+        # is intentionally not routed through ingress.
         # Topping list fetch built as `${process.env.NEXT_PUBLIC_BACKEND_URL}/...`
         # where the var is undefined -> path becomes /undefined/api/catalog/toppings
         - path: /undefined/api/catalog(/|$)(.*)

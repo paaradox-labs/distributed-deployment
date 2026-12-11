@@ -4,10 +4,14 @@ metadata:
   name: mernspace-client-ui-ingress
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/hsts: "true"
+    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
+    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-methods: "PUT, PATCH, GET, POST, OPTIONS, HEAD"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://*.adityavyas.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS, HEAD"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://pizza.adityavyas.com"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
     nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
@@ -24,9 +28,9 @@ spec:
         # Next.js session routes. These must sort ahead of the broader
         # /api/auth(/|$)(.*) regex in client-ui-api-ingress, otherwise ingress
         # sends them to auth-service, where they 404 and the storefront cannot
-        # refresh tokens. ingress-nginx orders regex paths by length, so keep
-        # the (/|$)(.*) suffix to make these longer than the /api/auth rule.
-        - path: /api/auth/accessToken(/|$)(.*)
+        # read session expiry or refresh tokens. ingress-nginx orders regex
+        # paths by length, so keep the (/|$)(.*) suffix longer than /api/auth.
+        - path: /api/auth/session(/|$)(.*)
           pathType: ImplementationSpecific
           backend:
             service:
