@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: order-container
-          image: adittt/mernstack_order_service:build-10
+          image: adittt/mernstack_order_service:build-12
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

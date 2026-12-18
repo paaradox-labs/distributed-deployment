@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: notification-container
-          image: adittt/mernstack_notification_service:build-5
+          image: adittt/mernstack_notification_service:build-8
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

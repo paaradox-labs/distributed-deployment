@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: admin-ui-container
-          image: adittt/mernstack_admin_dashboard:build-14
+          image: adittt/mernstack_admin_dashboard:build-18
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

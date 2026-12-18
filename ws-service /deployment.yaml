@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ws-container
-          image: adittt/mernstack_ws_service:build-4
+          image: adittt/mernstack_ws_service:build-7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

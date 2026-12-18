@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: catalog-container
-          image: adittt/mernstack_catalog_service:build-6
+          image: adittt/mernstack_catalog_service:build-8
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

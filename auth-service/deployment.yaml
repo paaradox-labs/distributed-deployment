@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: auth-container
-          image: adittt/mernstack_auth_service:build-132
+          image: adittt/mernstack_auth_service:build-135
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
