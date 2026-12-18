@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: client-ui-container
-          image: adittt/mernstack_client_ui:build-37
+          image: adittt/mernstack_client_ui:build-38
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
