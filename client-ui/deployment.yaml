@@ -48,6 +48,8 @@ spec:
           volumeMounts:
             - name: next-cache
               mountPath: "/home/node/app/.next/cache"
+            - name: next-route-cache
+              mountPath: "/home/node/app/.next/server/route-cache"
             - name: tmp
               mountPath: "/tmp"
           readinessProbe:
@@ -68,6 +70,8 @@ spec:
             failureThreshold: 3
       volumes:
         - name: next-cache
+          emptyDir: {}
+        - name: next-route-cache
           emptyDir: {}
         - name: tmp
           emptyDir: {}
